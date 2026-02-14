@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valentine Surprise</title>
+<style>
+  :root{--red:#e11d48}
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu}
+  body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+
+  body::before{content:"";position:fixed;inset:0;background:url('bg.jpg') center/cover no-repeat;filter:blur(6px) brightness(.7);transform:scale(1.1);z-index:-2}
+  body::after{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.2),rgba(255,240,243,.9));z-index:-1}
+
+  .card{position:relative;text-align:center;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);padding:40px 30px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:560px;width:90%;overflow:hidden}
+  h1{margin:0 0 10px;font-size:2rem;color:#be123c}
+  p{color:#7f1d1d;line-height:1.6;margin-bottom:10px;min-height:90px}
+  .signature{margin-top:10px;color:#9f1239;font-weight:600}
+  .buttons{display:flex;gap:20px;justify-content:center;margin-top:18px}
+  button{border:none;padding:14px 28px;border-radius:999px;font-size:1.1rem;cursor:pointer;transition:.25s transform,.25s box-shadow,.25s background}
+  .yes{background:linear-gradient(135deg,#f43f5e,#e11d48);color:white;box-shadow:0 10px 25px rgba(225,29,72,.4)}
+  .no{background:#f1f5f9;color:#111}
+  button:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+
+  .rose{position:absolute;font-size:28px;animation:burst 900ms ease-out forwards}
+  @keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(25deg);opacity:0}}
+
+  .overlay{position:fixed;inset:0;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;pointer-events:none;transition:.4s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .big{font-size:2.4rem;color:#e11d48;margin-bottom:20px}
+  .confetti{position:fixed;top:0;font-size:26px;animation:fall 1.8s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+
+  /* floating hearts */
+  .heart{position:fixed;bottom:-20px;font-size:20px;animation:floatUp linear forwards;opacity:.8}
+  @keyframes floatUp{to{transform:translateY(-110vh) translateX(var(--drift)) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+<audio id="music" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card" id="card">
+  <h1>Rukhsar baby jaan will you be my valentine? 🌹</h1>
+  <p id="message"></p>
+  <div class="signature">— yours truely saabir</div>
+  <div class="buttons">
+    <button class="yes" id="yesBtn">Yes</button>
+    <button class="no" id="noBtn">No</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="big">She said YES! 🎉❤️</div>
+  <div style="font-size:60px">🥳💖✨🌹</div>
+</div>
+
+<script>
+const text=`These past two years have meant everything to me because I got to share them with you. I'm sorry for the times my words hurt you, and I'm really sorry I couldn't take you out on the 12th. Baby jaan… will you do me the honor and be my Valentine?`;
+
+const msg=document.getElementById('message');
+let i=0;function type(){if(i<text.length){msg.textContent+=text.charAt(i);i++;setTimeout(type,28)}}type();
+
+const card=document.getElementById('card');
+const noBtn=document.getElementById('noBtn');
+const yesBtn=document.getElementById('yesBtn');
+const overlay=document.getElementById('overlay');
+const music=document.getElementById('music');
+
+function burstRoses(x,y,count=22){for(let i=0;i<count;i++){const r=document.createElement('div');r.className='rose';r.textContent='🌹';const a=Math.random()*Math.PI*2;const d=80+Math.random()*160;r.style.setProperty('--x',Math.cos(a)*d+'px');r.style.setProperty('--y',Math.sin(a)*d+'px');r.style.left=x+'px';r.style.top=y+'px';card.appendChild(r);setTimeout(()=>r.remove(),900)}}
+
+window.addEventListener('load',()=>{const rect=card.getBoundingClientRect();burstRoses(rect.width/2,rect.height/2,40)});
+
+document.body.addEventListener('click',()=>music.play(),{once:true});
+
+noBtn.addEventListener('click',()=>{const rect=card.getBoundingClientRect();burstRoses(rect.width/2,rect.height/2,30);noBtn.textContent='Yes';noBtn.className='yes';noBtn.onclick=celebrate});
+
+yesBtn.addEventListener('click',celebrate);
+
+function celebrate(){overlay.classList.add('show');for(let i=0;i<80;i++){const c=document.createElement('div');c.className='confetti';c.textContent=['🎉','✨','💖','🥳','🌹'][Math.floor(Math.random()*5)];c.style.left=Math.random()*100+'vw';c.style.animationDuration=(1+Math.random()*1.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2000)}}
+
+// floating hearts continuously
+setInterval(()=>{const h=document.createElement('div');h.className='heart';h.textContent='💖';h.style.left=Math.random()*100+'vw';h.style.setProperty('--drift',(Math.random()*100-50)+'px');h.style.animationDuration=(4+Math.random()*4)+'s';document.body.appendChild(h);setTimeout(()=>h.remove(),8000)},600);
+</script>
+</body>
+</html>
